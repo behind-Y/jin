@@ -102,6 +102,19 @@
             width: 100%;
             height: 100%;
         }
+        /* [수정] 바코드 스캐닝 가이드 박스 추가 */
+        .scan-target {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 70%; /* 인식 영역과 비슷하게 설정 */
+            height: 70%; 
+            transform: translate(-50%, -50%);
+            border: 4px dashed #FF6B6B; /* 경고 빨간색 */
+            border-radius: 1rem;
+            pointer-events: none; /* 클릭 이벤트 방지 */
+            z-index: 10;
+        }
 
         /* 퀴즈 정답/오답 애니메이션 */
         @keyframes bounceIn {
@@ -242,7 +255,10 @@
                     <h2 class="text-2xl font-bold text-primary-green">어떤 방법으로 측정해볼까?</h2>
                     <p class="text-gray-600">식품 포장의 바코드를 스캔하거나 사진을 업로드해서 탄소 발자국을 찾아줘!</p>
                     <div id="interactive" class="relative hidden bg-pastel-green rounded-xl overflow-hidden mb-6">
-                        <!-- QuaggaJS가 비디오 스트림을 표시할 영역 --></div>
+                        <!-- QuaggaJS가 비디오 스트림을 표시할 영역 -->
+                        <!-- [추가] 바코드 스캐닝 가이드 박스 -->
+                        <div class="scan-target"></div>
+                    </div>
                     <div class="flex flex-col space-y-4">
                         <button onclick="toggleCameraScanner()" class="button-primary flex items-center justify-center space-x-2">
                             <span class="text-2xl">📸</span>
@@ -254,7 +270,7 @@
                         </button>
                         <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
                     </div>
-                    <p id="scan-status" class="text-sm text-secondary-blue hidden mt-4">✨ 카메라 준비 중... 바코드를 화면 중앙에 예쁘게 맞춰줘! ✨</p>
+                    <p id="scan-status" class="text-sm text-secondary-blue hidden mt-4">✨ 카메라 준비 중... 바코드를 화면 중앙의 점선 안에 예쁘게 맞춰줘! ✨</p>
                 </div>
             `;
             document.getElementById('file-upload').value = ''; // 파일 선택 초기화
@@ -293,10 +309,18 @@
                     type: "LiveStream",
                     target: interactiveDiv,
                     constraints: {
-                        width: { min: 480 },
-                        height: { min: 320 },
+                        // [수정] 모바일 환경에서 더 나은 해상도를 요청합니다.
+                        width: { min: 640 }, 
+                        height: { min: 480 },
                         facingMode: "environment" // 모바일에서 후면 카메라 우선 사용
                     },
+                    // [추가] 인식 영역을 중앙으로 제한하여 성능 및 정확도 향상
+                    area: {
+                        top: "15%",
+                        right: "15%",
+                        left: "15%",
+                        bottom: "15%"
+                    }
                 },
                 decoder: {
                     readers: ["ean_reader", "upc_reader", "code_128_reader"]
